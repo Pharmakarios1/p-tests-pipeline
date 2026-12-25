@@ -81,14 +81,51 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Execute application
-        if: success()
-        run: python app.py
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-      - name: Display build environment
-        env:
-          BUILD_TYPE: production
-        run: echo "Build type is $BUILD_TYPE"
+      - name: Create build directory
+        run: mkdir dist
+
+      - name: Package application
+        run: cp app.py dist/
+
+      - name: Create build manifest
+        run: |
+          echo "Application: cicd-pipeline-lab" > dist/manifest.txt
+          echo "Build: successful" >> dist/manifest.txt
+
+      - name: Upload build artifest
+        uses: actions/upload-artfiact@v4
+        with:
+          name: python-application
+          path: dist/
+          retention-days: 7
+  artifact_check:
+    name: Verify Build Artifact
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: python-application
+          path: downloaded-app/
+
+      - name: Inspect downloaded files
+        run: ls -la downloaded-app/
+
+      - name: Display build manifest
+        run: cat downloaded-app/manifest.txt
+
+      - name: Execute downloaded application
+        run: python downloaded-app/app.py
+
+
+      
 
   pipeline_summary:
     name: Pipeline Summary
