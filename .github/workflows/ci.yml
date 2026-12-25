@@ -1,0 +1,36 @@
+name: Python CI ppipeline
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - '.gitnore'
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  
+
+jobs:
+  tests:
+    name:  Run Python Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: setup Python
+        uses: actions/setup-python@
+        with:
+          python-version: '3.12'
+
+      - name: Run automated tests
+        run: python -m unttest discover -s tests -v
+  
+    
