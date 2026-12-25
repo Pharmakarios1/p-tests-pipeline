@@ -72,6 +72,7 @@ jobs:
       - name: Display job environment
         run: echo "Current environment is $APP_ENV"
 
+  
   build:
     name: Application Build
     runs-on: ubuntu-latest
@@ -86,6 +87,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Compile application
+        run: python -m compileall -q app.py
+
       - name: Create build directory
         run: mkdir dist
 
@@ -97,12 +101,13 @@ jobs:
           echo "Application: cicd-pipeline-lab" > dist/manifest.txt
           echo "Build: successful" >> dist/manifest.txt
 
-      - name: Upload build artifest
-        uses: actions/upload-artfiact@v4
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
         with:
           name: python-application
           path: dist/
           retention-days: 7
+
   artifact_check:
     name: Verify Build Artifact
     runs-on: ubuntu-latest
@@ -123,7 +128,6 @@ jobs:
 
       - name: Execute downloaded application
         run: python downloaded-app/app.py
-
 
       
 
