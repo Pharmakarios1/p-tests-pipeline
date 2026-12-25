@@ -6,7 +6,7 @@ from app import add, subtract
 class TestCalculator(unittest.TestCase):
 
     def test_add(self):
-        self.assertEqual(add(10, 5), 15)
+        self.assertEqual(add(10, 5), 151)
 
     def test_subtract(self):
         self.assertEqual(subtract(10, 5), 5)
