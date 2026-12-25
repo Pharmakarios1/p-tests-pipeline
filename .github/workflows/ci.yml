@@ -1,68 +1,104 @@
-name: Python CI ppipeline
+
+name: Python CI Pipeline
 
 on:
   push:
     branches:
       - main
-    paths-ignore:
-      - 'docs/**'
-      - '**.md'
-      - '.gitnore'
+      - develop
+      - 'feature/**'
+
   pull_request:
     branches:
       - main
-    paths-ignore:
-      - 'docs/**'
-      - '**.md'
-  
+      - develop
+
+  workflow_dispatch:
+
+env:
+  APP_NAME: cicd-pipeline-lab
+  ENVIRONMENT: development
 
 jobs:
+
   quality:
-    name: Code Quallity Check
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: checkout source code
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Check Python syntax
-        run:  python -m compileall -q .
-
-  tests:
-    name:  Run Python Tests
+    name: Code Quality
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: setup Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Run automated tests
+      - name: Check Python syntax
+        run: python -m compileall -q .
+
+      - name: Display application information
+        run: |
+          echo "Application: $APP_NAME"
+          echo "Environment: $ENVIRONMENT"
+
+  test:
+    name: Automated Testing
+    runs-on: ubuntu-latest
+
+    env:
+      APP_ENV: testing
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run unit tests
         run: python -m unittest discover -s tests -v
+
+      - name: Report successful tests
+        if: success()
+        run: echo "All tests passed successfully"
+
+      - name: Report failed tests
+        if: failure()
+        run: echo "Testing failed. Investigate the error."
+
+      - name: Display job environment
+        run: echo "Current environment is $APP_ENV"
 
   build:
     name: Application Build
     runs-on: ubuntu-latest
-    needs: [quality, tests]
+    needs: [quality, test]
 
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
       - name: Execute application
+        if: success()
         run: python app.py
-  
-    
+
+      - name: Display build environment
+        env:
+          BUILD_TYPE: production
+        run: echo "Build type is $BUILD_TYPE"
+
+  pipeline_summary:
+    name: Pipeline Summary
+    runs-on: ubuntu-latest
+    needs: [quality, test, build]
+    if: always()
+
+    steps:
+      - name: Display pipeline results
+        run: |
+          echo "Quality: ${{ needs.quality.result }}"
+          echo "Tests: ${{ needs.test.result }}"
+          echo "Build: ${{ needs.build.result }}"
