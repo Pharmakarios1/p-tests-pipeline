@@ -33,6 +33,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
 
       - name: Check Python syntax
         run: python -m compileall -q .
@@ -41,7 +45,6 @@ jobs:
         run: |
           echo "Application: $APP_NAME"
           echo "Environment: $ENVIRONMENT"
-
   test:
     name: Automated Testing
     runs-on: ubuntu-latest
@@ -57,6 +60,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
 
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
@@ -71,8 +78,6 @@ jobs:
 
       - name: Display job environment
         run: echo "Current environment is $APP_ENV"
-
-  
   build:
     name: Application Build
     runs-on: ubuntu-latest
@@ -86,6 +91,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
 
       - name: Compile application
         run: python -m compileall -q app.py
@@ -128,9 +137,6 @@ jobs:
 
       - name: Execute downloaded application
         run: python downloaded-app/app.py
-
-      
-
   pipeline_summary:
     name: Pipeline Summary
     runs-on: ubuntu-latest
